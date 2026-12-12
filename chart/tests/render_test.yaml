@@ -1,0 +1,204 @@
+suite: render
+templates:
+  - templates/deployment.yaml
+  - templates/service.yaml
+  - templates/configmap.yaml
+  - templates/hpa.yaml
+release:
+  name: web-app
+tests:
+  - it: renders exactly a Deployment, a Service and a ConfigMap by default
+    asserts:
+      - containsDocument:
+          kind: Deployment
+          apiVersion: apps/v1
+          name: web-app
+        template: templates/deployment.yaml
+      - containsDocument:
+          kind: Service
+          apiVersion: v1
+          name: web-app
+        template: templates/service.yaml
+      - containsDocument:
+          kind: ConfigMap
+          apiVersion: v1
+          name: web-app-content
+        template: templates/configmap.yaml
+      - hasDocuments:
+          count: 0
+        template: templates/hpa.yaml
+
+  - it: names every object after the release
+    release:
+      name: shop
+    asserts:
+      - equal:
+          path: metadata.name
+          value: shop
+        template: templates/deployment.yaml
+      - equal:
+          path: metadata.name
+          value: shop
+        template: templates/service.yaml
+      - equal:
+          path: metadata.name
+          value: shop-content
+        template: templates/configmap.yaml
+      - equal:
+          path: spec.template.spec.volumes[0].configMap.name
+          value: shop-content
+        template: templates/deployment.yaml
+
+  - it: sets no namespace on any object, so the release namespace applies
+    asserts:
+      - notExists:
+          path: metadata.namespace
+        template: templates/deployment.yaml
+      - notExists:
+          path: metadata.namespace
+        template: templates/service.yaml
+      - notExists:
+          path: metadata.namespace
+        template: templates/configmap.yaml
+
+  - it: defaults to one replica and honours replicas
+    template: templates/deployment.yaml
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 1
+  - it: honours replicas
+    template: templates/deployment.yaml
+    set:
+      replicas: 4
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 4
+
+  - it: runs the image by digest, never by tag
+    template: templates/deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: public.ecr.aws/nginx/nginx-unprivileged@sha256:169b069632fc542f6cee7a4bc7df2c50c27364faa26df14a0fbff44ea2092607
+      - matchRegex:
+          path: spec.template.spec.containers[0].image
+          pattern: '@sha256:[a-f0-9]{64}$'
+
+  - it: takes another image from values
+    template: templates/deployment.yaml
+    set:
+      image.repository: registry.example.com/site/web
+      image.digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: registry.example.com/site/web@sha256:0000000000000000000000000000000000000000000000000000000000000000
+
+  - it: probes the page on the named port, liveness and readiness
+    template: templates/deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet
+          value:
+            path: /
+            port: http
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet
+          value:
+            path: /
+            port: http
+
+  - it: sets requests and limits for cpu and memory
+    template: templates/deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].resources
+          value:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+
+  - it: takes resources from values
+    template: templates/deployment.yaml
+    set:
+      resources.requests.cpu: 50m
+      resources.limits.memory: 128Mi
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].resources.requests.cpu
+          value: 50m
+      - equal:
+          path: spec.template.spec.containers[0].resources.limits.memory
+          value: 128Mi
+
+  - it: gives the Service ClusterIP type and selects the pods the Deployment runs
+    template: templates/service.yaml
+    asserts:
+      - equal:
+          path: spec.type
+          value: ClusterIP
+      - equal:
+          path: spec.ports[0]
+          value:
+            name: http
+            port: 80
+            targetPort: http
+            protocol: TCP
+      - equal:
+          path: spec.selector
+          value:
+            app.kubernetes.io/name: web-app
+            app.kubernetes.io/instance: web-app
+
+  - it: serves the title and message on the page
+    template: templates/configmap.yaml
+    set:
+      title: Shop
+      message: Open every day.
+    asserts:
+      - matchRegex:
+          path: data["index.html"]
+          pattern: "<h1>Shop</h1>"
+      - matchRegex:
+          path: data["index.html"]
+          pattern: "<p>Open every day.</p>"
+
+  - it: escapes markup in the title and message
+    template: templates/configmap.yaml
+    set:
+      title: "<script>alert(1)</script>"
+      message: "a & b"
+    asserts:
+      - notMatchRegex:
+          path: data["index.html"]
+          pattern: "<script>"
+      - matchRegex:
+          path: data["index.html"]
+          pattern: "&lt;script&gt;"
+      - matchRegex:
+          path: data["index.html"]
+          pattern: "a &amp; b"
+
+  - it: rolls the pods when the page changes
+    template: templates/deployment.yaml
+    asserts:
+      - matchRegex:
+          path: spec.template.metadata.annotations["checksum/content"]
+          pattern: "^[a-f0-9]{64}$"
+
+  - it: renders no Secret, NetworkPolicy or cluster-scoped object
+    asserts:
+      - hasDocuments:
+          count: 1
+        template: templates/deployment.yaml
+      - hasDocuments:
+          count: 1
+        template: templates/service.yaml
+      - hasDocuments:
+          count: 1
+        template: templates/configmap.yaml

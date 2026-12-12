@@ -1,0 +1,140 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Web application blueprint values",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "global": {
+      "type": "object",
+      "description": "Injected by Krateo at install. Not set by hand."
+    },
+    "replicas": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20,
+      "default": 1,
+      "description": "Number of pod replicas. Ignored while autoscaling is enabled."
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The container image, pinned by digest.",
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1,
+          "default": "public.ecr.aws/nginx/nginx-unprivileged",
+          "description": "Image repository, without a tag or digest."
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$",
+          "default": "sha256:169b069632fc542f6cee7a4bc7df2c50c27364faa26df14a0fbff44ea2092607",
+          "description": "Image digest (sha256:...). A tag is not accepted: the image that runs is the image that was reviewed."
+        },
+        "pullPolicy": {
+          "type": "string",
+          "enum": [
+            "IfNotPresent",
+            "Always",
+            "Never"
+          ],
+          "default": "IfNotPresent",
+          "description": "Image pull policy."
+        }
+      }
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "default": "Welcome",
+      "description": "Heading of the page."
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "default": "This page is served by a Krateo web application blueprint.",
+      "description": "Text of the page."
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Container resources. Requests and limits are both required.",
+      "properties": {
+        "requests": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Resources the container asks for.",
+          "properties": {
+            "cpu": {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?m?$",
+              "default": "25m",
+              "description": "CPU, in cores or millicores (for example 100m)."
+            },
+            "memory": {
+              "type": "string",
+              "pattern": "^[0-9]+(Ki|Mi|Gi)?$",
+              "default": "32Mi",
+              "description": "Memory (for example 64Mi)."
+            }
+          }
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The most the container may use.",
+          "properties": {
+            "cpu": {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?m?$",
+              "default": "100m",
+              "description": "CPU, in cores or millicores (for example 100m)."
+            },
+            "memory": {
+              "type": "string",
+              "pattern": "^[0-9]+(Ki|Mi|Gi)?$",
+              "default": "64Mi",
+              "description": "Memory (for example 64Mi)."
+            }
+          }
+        }
+      }
+    },
+    "autoscaling": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Horizontal pod autoscaling on CPU. Off by default.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Create a HorizontalPodAutoscaler."
+        },
+        "minReplicas": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "default": 1,
+          "description": "Lowest replica count."
+        },
+        "maxReplicas": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "default": 3,
+          "description": "Highest replica count; at least minReplicas."
+        },
+        "targetCPUUtilizationPercentage": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 80,
+          "description": "Average CPU utilisation, as a percentage of the request, that the autoscaler aims for."
+        }
+      }
+    }
+  }
+}

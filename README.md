@@ -1,2 +1,50 @@
 # web-app-blueprint
-A small, ready-to-use Krateo blueprint that deploys a web application served by nginx.
+
+A small, ready-to-use [Krateo](https://krateo.io) blueprint that deploys a web application: an unprivileged
+nginx serving a page you configure.
+
+## What it deploys
+
+- one Deployment: a public `nginx-unprivileged` image pinned by digest, non-root, read-only root filesystem,
+  all capabilities dropped, resource requests and limits, liveness and readiness probes
+- one Service (`ClusterIP`)
+- one ConfigMap with the page
+- a HorizontalPodAutoscaler, only when you turn it on
+
+No Secret, no NetworkPolicy, no cluster-scoped object, no private image.
+
+## Install
+
+Published to `oci://ghcr.io/krateo-blueprints/charts/web-app`, on the Krateo marketplace channel `blueprints`.
+
+```sh
+helm install site oci://ghcr.io/krateo-blueprints/charts/web-app --version <version> \
+  --namespace my-team --create-namespace --set title="Our site"
+```
+
+## Values
+
+| value | default | what it is |
+|---|---|---|
+| `replicas` | `1` | pod replicas (ignored when autoscaling is on) |
+| `image.repository`, `image.digest` | nginx-unprivileged, by digest | the image; a tag is refused |
+| `title`, `message` | `Welcome`, a sentence | the page |
+| `resources` | 25m/32Mi requests, 100m/64Mi limits | container resources |
+| `autoscaling.*` | off | CPU-based autoscaling |
+
+The schema is closed: an unknown value is refused. See [docs/configuration.md](docs/configuration.md).
+
+## Develop
+
+```sh
+helm plugin install https://github.com/helm-unittest/helm-unittest --version 1.2.1
+helm unittest "$(hack/stamp.sh)"      # runs the chart's tests on a copy with the version stamped
+helm lint --strict "$(hack/stamp.sh)" --set global.x=1
+```
+
+## Release
+
+Tag `X.Y.Z` on `main` after `lint` has passed; the shared release stamps the version and publishes the chart.
+See [docs/release.md](docs/release.md).
+
+Licensed under the Apache License 2.0.
