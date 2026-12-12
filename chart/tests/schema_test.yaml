@@ -1,0 +1,83 @@
+suite: values schema
+templates:
+  - templates/deployment.yaml
+release:
+  name: web-app
+tests:
+  - it: accepts the chart's own defaults
+    asserts:
+      - isKind:
+          of: Deployment
+
+  - it: accepts the global value Krateo injects at install
+    set:
+      global.compositionId: r0123456789ab
+    asserts:
+      - isKind:
+          of: Deployment
+
+  - it: refuses a key it does not know
+    set:
+      replicaCount: 2
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses an unknown key inside a nested object
+    set:
+      resources.requests.gpu: "1"
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses zero replicas
+    set:
+      replicas: 0
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses an image given by tag
+    set:
+      image.digest: latest
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses a digest that is not sha256 hex
+    set:
+      image.digest: sha256:abc
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses an empty title
+    set:
+      title: ""
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses a title over 80 characters
+    set:
+      title: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses a pull policy that does not exist
+    set:
+      image.pullPolicy: Sometimes
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses a resource quantity that is not a quantity
+    set:
+      resources.limits.memory: lots
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses an autoscaling target over 100 percent
+    set:
+      autoscaling.targetCPUUtilizationPercentage: 150
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses autoscaling given as a string
+    set:
+      autoscaling.enabled: "yes"
+    asserts:
+      - failedTemplate: {}

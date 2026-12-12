@@ -1,0 +1,18 @@
+# web-app-blueprint
+
+A small Krateo blueprint for a web application. Published to oci://ghcr.io/krateo-blueprints/charts/web-app
+on the blueprints channel.
+
+## Shape
+- chart/ holds the chart: Chart.yaml, values.yaml, values.schema.json, compositiondefinition.yaml, templates/, tests/.
+- It renders a Deployment (unprivileged nginx by digest), a ClusterIP Service, a ConfigMap with the page, and
+  an optional HorizontalPodAutoscaler (off by default). No Secret, NetworkPolicy or cluster-scoped object.
+- values.schema.json is closed at every level; the image must be given by sha256 digest.
+
+## Versioning
+- version, appVersion and the CompositionDefinition's chart version are the CHART_VERSION placeholder, stamped
+  from the release tag. The generated kind is WebApp, served at composition.krateo.io/v<version, dots as dashes>.
+
+## Metering and sandbox result
+- No usage metering is declared, so the blueprint is metered host: a sandbox test checks install and
+  readiness, and a pass is recorded as "Passed (install-only)".

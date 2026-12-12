@@ -1,0 +1,28 @@
+# Number of pod replicas. Ignored while autoscaling is enabled: the autoscaler owns the count then.
+replicas: 1
+
+# The container image, by digest. Any unprivileged image that serves static files on port 8080 and
+# writes only under /tmp will do (nginx-unprivileged does).
+image:
+  repository: public.ecr.aws/nginx/nginx-unprivileged
+  digest: sha256:169b069632fc542f6cee7a4bc7df2c50c27364faa26df14a0fbff44ea2092607
+  pullPolicy: IfNotPresent
+
+# The page the application serves.
+title: Welcome
+message: This page is served by a Krateo web application blueprint.
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 32Mi
+  limits:
+    cpu: 100m
+    memory: 64Mi
+
+# Off by default. When on, the Deployment's replicas are left to the autoscaler.
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 80
