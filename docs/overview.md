@@ -33,6 +33,7 @@ release namespace (no object sets its own):
 - It mounts no service account token.
 - Requests and limits are always set. Liveness and readiness probes both `GET /` on the named port.
 - A changed page rolls the pods: the pod template carries a checksum of the rendered page.
+- The pod template carries `krateo.io/composition-id`, the composition's UID (`global.compositionId`, injected by Krateo and defaulting to empty), so the platform can list this composition's pods and record the images they run. It is not part of the selector.
 
 ## Why it is shaped this way
 

@@ -26,3 +26,8 @@ autoscaling:
   minReplicas: 1
   maxReplicas: 3
   targetCPUUtilizationPercentage: 80
+
+# Injected by Krateo for every composition, which replaces these defaults. compositionId is the composition's UID: the Deployment's
+# pod template carries it as the label krateo.io/composition-id. Do not set it by hand.
+global:
+  compositionId: ""
