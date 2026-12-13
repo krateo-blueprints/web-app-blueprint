@@ -202,3 +202,30 @@ tests:
       - hasDocuments:
           count: 1
         template: templates/configmap.yaml
+
+  - it: labels the pod template with the composition UID, so the platform can list this composition's pods
+    set:
+      global.compositionId: 0a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f9
+    asserts:
+      - equal:
+          path: spec.template.metadata.labels["krateo.io/composition-id"]
+          value: 0a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f9
+        template: templates/deployment.yaml
+
+  - it: renders an empty composition label where global is not injected, and never fails for it
+    asserts:
+      - equal:
+          path: spec.template.metadata.labels["krateo.io/composition-id"]
+          value: ""
+        template: templates/deployment.yaml
+
+  - it: keeps the selector to the two stable labels, so adding the composition label never changes it
+    set:
+      global.compositionId: 0a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f9
+    asserts:
+      - equal:
+          path: spec.selector.matchLabels
+          value:
+            app.kubernetes.io/name: web-app
+            app.kubernetes.io/instance: web-app
+        template: templates/deployment.yaml

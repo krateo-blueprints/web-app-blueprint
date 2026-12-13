@@ -15,6 +15,10 @@ spec:
     metadata:
       labels:
         {{- include "web-app.selectorLabels" . | nindent 8 }}
+        # The composition's UID (global.compositionId, injected by Krateo), so the platform can list this composition's pods
+        # and record the images they run. Read with a default and never `required`: the render that records the chart's
+        # images does not inject global.*. Not part of the selector.
+        krateo.io/composition-id: {{ .Values.global.compositionId | default "" | quote }}
       annotations:
         # A changed page rolls the pods, so the content a pod serves is always the one the release holds.
         checksum/content: {{ include "web-app.page" . | sha256sum }}
