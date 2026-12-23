@@ -11,6 +11,13 @@ timestamp: 2026-12-12T00:00:00+00:00
 ---
 # Log
 
+## 0.1.1
+
+- The Marketplace lists the chart: it carries `krateo.io/kind: outcome` and the marks that go with it (title, category, maturity, where it
+  runs, what it creates).
+- The pods carry `krateo.io/composition-id`, the composition's UID, so the platform can find a composition's pods. Existing pods are
+  replaced once when a composition is updated from 0.1.0.
+
 ## 0.1.0: initial
 
 Created 2026-12-12.
