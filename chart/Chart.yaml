@@ -17,6 +17,20 @@ annotations:
   # The repository that builds this chart, for a chart that ships a CompositionDefinition (the repository
   # standard's R3): the chart is named after what it provisions, not after the repository.
   krateo.io/source-repo: https://github.com/krateo-blueprints/web-app-blueprint
+  # An outcome (PUBLISHING.md rule 17): a running web page from its install form alone, with nothing to install first.
+  krateo.io/kind: outcome
+  # The title the Marketplace shows (PUBLISHING.md rule 17).
+  krateo.io/display-name: "Web app"
+  krateo.io/category: environment
+  krateo.io/maturity: alpha
+  # Where the result runs (rule 24): on the cluster it is installed in.
+  krateo.io/runs-on: any-cluster
+  # What an install creates (rule 20): `<count> <group>/<Kind>` over the default render, sorted by group/Kind. With autoscaling
+  # on, a HorizontalPodAutoscaler comes on top.
+  krateo.io/creates: |-
+    1 apps/Deployment
+    1 core/ConfigMap
+    1 core/Service
   # The one image the chart runs, by digest (nginx-unprivileged 1.30.9, alpine-slim, public on Amazon ECR
   # Public). The release's image gate checks it exists and appears literally in the render.
   krateo.io/images: |-
