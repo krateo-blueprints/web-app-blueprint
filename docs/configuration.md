@@ -19,11 +19,11 @@ refused at admission as a composition and at render time under `helm`. The defau
 | value | type | default | limits |
 |---|---|---|---|
 | `replicas` | integer | `1` | 1 to 20. Ignored while autoscaling is enabled |
-| `image.repository` | string | `public.ecr.aws/nginx/nginx-unprivileged` | not empty, no tag or digest |
+| `image.repository` | string | `public.ecr.aws/nginx/nginx-unprivileged` | not empty, no spaces, no tag or digest |
 | `image.digest` | string | `sha256:169b0696...2607` | `sha256:` and 64 lowercase hex digits; a tag is refused |
 | `image.pullPolicy` | string | `IfNotPresent` | `IfNotPresent`, `Always`, `Never` |
-| `title` | string | `Welcome` | 1 to 80 characters. Heading of the page |
-| `message` | string | `This page is served by a Krateo web application blueprint.` | 1 to 500 characters. Text of the page |
+| `title` | string | `Welcome` | 1 to 80 characters, no control characters. Heading of the page |
+| `message` | string | `This page is served by a Krateo web application blueprint.` | 1 to 500 characters, several lines allowed, no control characters. Text of the page |
 | `resources.requests.cpu`, `.memory` | string | `25m`, `32Mi` | Kubernetes quantities |
 | `resources.limits.cpu`, `.memory` | string | `100m`, `64Mi` | Kubernetes quantities |
 | `autoscaling.enabled` | boolean | `false` | creates a HorizontalPodAutoscaler |

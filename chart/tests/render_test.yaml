@@ -184,6 +184,19 @@ tests:
           path: data["index.html"]
           pattern: "a &amp; b"
 
+  - it: serves a message with several lines unchanged
+    template: templates/configmap.yaml
+    set:
+      title: "A 'quoted' title: yes"
+      message: "First line\n\n  key: value\n# last line"
+    asserts:
+      - matchRegex:
+          path: data["index.html"]
+          pattern: "<p>First line\n\n  key: value\n# last line</p>"
+      - equal:
+          path: kind
+          value: ConfigMap
+
   - it: rolls the pods when the page changes
     template: templates/deployment.yaml
     asserts:

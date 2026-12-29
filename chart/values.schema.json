@@ -23,6 +23,7 @@
         "repository": {
           "type": "string",
           "minLength": 1,
+          "pattern": "^[^\\x00-\\x20\\x7f-\\x9f\u2028\u2029\ufeff]+$",
           "default": "public.ecr.aws/nginx/nginx-unprivileged",
           "description": "Image repository, without a tag or digest."
         },
@@ -48,6 +49,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 80,
+      "pattern": "^[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f-\\x9f\u2028\u2029\ufeff]*$",
       "default": "Welcome",
       "description": "Heading of the page."
     },
@@ -55,6 +57,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 500,
+      "pattern": "^[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f-\\x9f\u2028\u2029\ufeff]*$",
       "default": "This page is served by a Krateo web application blueprint.",
       "description": "Text of the page."
     },

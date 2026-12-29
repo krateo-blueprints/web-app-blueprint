@@ -28,6 +28,18 @@ tests:
     asserts:
       - failedTemplate: {}
 
+  - it: refuses an image repository with a line break
+    set:
+      image.repository: "registry.example.com/site/web\nx"
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses a space in the image repository
+    set:
+      image.repository: "registry.example.com/site web"
+    asserts:
+      - failedTemplate: {}
+
   - it: refuses zero replicas
     set:
       replicas: 0
