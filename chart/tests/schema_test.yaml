@@ -28,9 +28,9 @@ tests:
     asserts:
       - failedTemplate: {}
 
-  - it: refuses control characters in the text fields
+  - it: refuses an image repository with a line break
     set:
-      message: "a\u007fb"
+      image.repository: "registry.example.com/site/web\nx"
     asserts:
       - failedTemplate: {}
 
