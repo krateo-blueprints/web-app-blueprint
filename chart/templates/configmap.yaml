@@ -5,5 +5,4 @@ metadata:
   labels:
     {{- include "web-app.labels" . | nindent 4 }}
 data:
-  index.html: |
-    {{- include "web-app.page" . | nindent 4 }}
+  index.html: {{ printf "%s\n" (include "web-app.page" .) | toJson }}

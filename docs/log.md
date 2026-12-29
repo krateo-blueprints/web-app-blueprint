@@ -11,6 +11,11 @@ timestamp: 2026-12-12T00:00:00+00:00
 ---
 # Log
 
+## 0.1.2
+
+- Text fields are checked and quoted: `title`, `message` and `image.repository` refuse control characters. Messages with several lines
+  work as before, and the page stays the same.
+
 ## 0.1.1
 
 - The Marketplace lists the chart: it carries `krateo.io/kind: outcome` and the marks that go with it (title, category, maturity, where it

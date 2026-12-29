@@ -28,6 +28,18 @@ tests:
     asserts:
       - failedTemplate: {}
 
+  - it: refuses control characters in the text fields
+    set:
+      message: "a\u007fb"
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses a space in the image repository
+    set:
+      image.repository: "registry.example.com/site web"
+    asserts:
+      - failedTemplate: {}
+
   - it: refuses zero replicas
     set:
       replicas: 0
