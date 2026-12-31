@@ -14,7 +14,7 @@
     "image": {
       "type": "string",
       "title": "Your app's image",
-      "description": "The public container image of your app with a tag or a digest, for example ghcr.io/my-team/shop:1.4.2. Not the tag latest. Leave it empty to start with a small notes app. Your app finds its database in the variables DATABASE_URL, PGHOST, PGPORT, PGDATABASE, PGUSER and PGPASSWORD, and must run without root.",
+      "description": "The public container image of your app with a tag or a digest, for example ghcr.io/example/shop:1.4.2. Not the tag latest. Leave it empty to start with a small notes app. Your app finds its database in the variables DATABASE_URL, PGHOST, PGPORT, PGDATABASE, PGUSER and PGPASSWORD, and must run without root.",
       "maxLength": 400,
       "pattern": "^([a-z0-9][a-z0-9.-]*(:[0-9]+)?(/[a-z0-9][a-z0-9._-]*)*(:[A-Za-z0-9_][A-Za-z0-9_.-]*|(:[A-Za-z0-9_][A-Za-z0-9_.-]*)?@sha256:[a-f0-9]{64}))?$"
     },

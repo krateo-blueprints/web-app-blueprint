@@ -5,7 +5,7 @@
 ) .Values.size }}
 {{- $example := not .Values.image }}
 {{- if regexMatch ":latest$" (.Values.image | default "") }}
-{{- fail "image: use a fixed version of your app, for example ghcr.io/my-team/shop:1.4.2. The tag latest can change under a running app." }}
+{{- fail "image: use a fixed version of your app, for example ghcr.io/example/shop:1.4.2. The tag latest can change under a running app." }}
 {{- end }}
 apiVersion: apps/v1
 kind: Deployment
@@ -32,7 +32,7 @@ spec:
         krateo.io/composition-id: {{ .Values.global.compositionId | default "" | quote }}
     spec:
       automountServiceAccountToken: false
-      # Kubernetes would add variables such as MEMOS_PORT for a Service called memos.
+      # Kubernetes would add variables for every Service, which an app could take for its own settings.
       enableServiceLinks: false
       securityContext:
         runAsNonRoot: true

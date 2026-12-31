@@ -58,8 +58,8 @@ jobs:
         run: |
           set -euo pipefail
           t() { helm template shop-x7k2m "$RUNNER_TEMP/chart" "$@" 2>&1; }
-          t --set image=ghcr.io/my-team/shop:1.4.2 --set healthPath=/healthz > own.yaml
-          grep -q 'image: "ghcr.io/my-team/shop:1.4.2"' own.yaml
+          t --set image=ghcr.io/example/shop:1.4.2 --set healthPath=/healthz > own.yaml
+          grep -q 'image: "ghcr.io/example/shop:1.4.2"' own.yaml
           if grep -qi memos own.yaml; then echo "::error::the example app's settings are in the render of another image"; exit 1; fi
           refuse() { # text the message must hold, then the arguments
             local want="$1" out; shift
@@ -67,8 +67,8 @@ jobs:
             grep -qF -- "$want" <<< "$out" || { echo "::error::refused for another reason: $*: $out"; exit 1; }
             echo "refused: $*"
           }
-          refuse 'image' --set image=ghcr.io/my-team/shop
-          refuse 'use a fixed version' --set image=ghcr.io/my-team/shop:latest
+          refuse 'image' --set image=ghcr.io/example/shop
+          refuse 'use a fixed version' --set image=ghcr.io/example/shop:latest
           refuse 'image' --set-string $'image=a:1\nb'
           refuse 'healthPath' --set healthPath=health
           refuse 'port' --set port=80
