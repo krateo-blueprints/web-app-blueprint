@@ -1,0 +1,37 @@
+{{- $size := index (dict
+  "small" (dict "servers" 1 "cpu" "100m" "cpuLimit" "1" "memory" "512Mi" "disk" "5Gi" "buffers" "128MB")
+  "medium" (dict "servers" 2 "cpu" "500m" "cpuLimit" "2" "memory" "2Gi" "disk" "20Gi" "buffers" "512MB")
+  "large" (dict "servers" 3 "cpu" "1" "cpuLimit" "4" "memory" "4Gi" "disk" "100Gi" "buffers" "1GB")
+) .Values.databaseSize }}
+# The operator makes the database and its owner `app`, both with a generated password, and writes them to the Secret <name>-db-app.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ include "app.name" . }}-db
+  labels:
+    {{- include "app.labels" . | nindent 4 }}
+spec:
+  instances: {{ $size.servers }}
+  imageName: {{ include "app.postgresImage" . | quote }}
+  # A single server with a disruption budget would block every node drain.
+  enablePDB: {{ gt $size.servers 1 }}
+  bootstrap:
+    initdb:
+      database: app
+      owner: app
+  postgresql:
+    parameters:
+      shared_buffers: {{ $size.buffers | quote }}
+  resources:
+    requests:
+      cpu: {{ $size.cpu | quote }}
+      memory: {{ $size.memory | quote }}
+    limits:
+      cpu: {{ $size.cpuLimit | quote }}
+      memory: {{ $size.memory | quote }}
+  storage:
+    size: {{ $size.disk | quote }}
+  inheritedMetadata:
+    labels:
+      # The composition's UID, so the platform finds the database's pods too.
+      krateo.io/composition-id: {{ .Values.global.compositionId | default "" | quote }}

@@ -1,0 +1,8 @@
+.git/
+.DS_Store
+*.swp
+*.bak
+*.tgz
+*.md
+# Values for the checks only: PUBLISHING.md keeps them out of the package.
+ci/

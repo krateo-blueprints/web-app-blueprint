@@ -1,0 +1,12 @@
+{{- if not .Values.image }}
+# Example app only: files added to notes go into the database too. Its own default is the local disk, which a new copy doesn't have.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "app.name" . }}-example
+  labels:
+    {{- include "app.labels" . | nindent 4 }}
+data:
+  storage.json: |
+    {"instanceSettings":[{"name":"instance/settings/STORAGE","storageSetting":{"storageType":"DATABASE"}}]}
+{{- end }}

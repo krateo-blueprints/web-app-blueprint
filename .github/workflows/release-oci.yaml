@@ -98,6 +98,8 @@ jobs:
       chart_version: ${{ github.event_name == 'workflow_dispatch' && inputs.chart_version || '' }}
       oci_repo: oci://ghcr.io/krateo-blueprints/charts
       index_channel: blueprints
+      # This repository also holds blueprints/web-app-with-database, which this release must not package: only chart/ is published.
+      chart_root: chart
       dry_run: ${{ inputs.dry_run || 'auto' }}
     secrets:
       charts_publish_token: ${{ secrets.CHARTS_PUBLISH_TOKEN }}

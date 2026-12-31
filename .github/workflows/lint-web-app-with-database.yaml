@@ -1,0 +1,77 @@
+name: lint-web-app-with-database
+
+# Checks the chart in blueprints/web-app-with-database. The web-app chart has its own workflow, lint.yaml, and its own
+# release: nothing here publishes anything.
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # PUBLISHING.md rule 15: values.schema.json documents no default that values.yaml does not apply.
+  chart-defaults:
+    uses: krateo-blueprints/charts/.github/workflows/chart-defaults.yaml@b93c2a34f240cbc85e9e3f22e7c8df7d89eba74c # 1.15.2
+    with:
+      working-directory: blueprints/web-app-with-database/chart
+
+  lint:
+    runs-on: ubuntu-latest
+    env:
+      BLUEPRINT: blueprints/web-app-with-database
+    steps:
+      - uses: actions/checkout@v7
+
+      # The shared checks and the vocabulary, at a commit and never from a branch.
+      - uses: actions/checkout@v7
+        with:
+          repository: krateo-blueprints/charts
+          ref: bd1a941721df08d514ccf57a1204cdffbba873fa
+          path: .charts
+
+      - uses: azure/setup-helm@v5
+        with:
+          version: v3.19.0
+
+      - name: Stamp, lint and render
+        run: |
+          set -euo pipefail
+          cmp "$BLUEPRINT/compositiondefinition.yaml" "$BLUEPRINT/chart/compositiondefinition.yaml"
+          cp -R "$BLUEPRINT/chart" "$RUNNER_TEMP/chart"
+          sed -i 's/CHART_VERSION/0.0.0/g' "$RUNNER_TEMP/chart/Chart.yaml" "$RUNNER_TEMP/chart/compositiondefinition.yaml"
+          helm lint --strict "$RUNNER_TEMP/chart" --set global.compositionId=r0123456789ab
+          helm template shop-x7k2m "$RUNNER_TEMP/chart" -f "$BLUEPRINT/chart/ci/default-values.yaml" > "$RUNNER_TEMP/render.yaml"
+
+      - name: The Marketplace annotations match the vocabulary and the render
+        run: |
+          set -euo pipefail
+          pip install --quiet pyyaml
+          python3 -I .charts/templates/check_creates.py --self-test
+          python3 -I .charts/templates/check_creates.py "$BLUEPRINT/chart/Chart.yaml" "$RUNNER_TEMP/render.yaml"
+          python3 -I .charts/templates/check_marketplace.py "$BLUEPRINT/chart/Chart.yaml" .charts/vocabulary/marketplace.yaml "$RUNNER_TEMP/render.yaml"
+
+      - name: The form accepts what is right and refuses what is wrong
+        run: |
+          set -euo pipefail
+          t() { helm template shop-x7k2m "$RUNNER_TEMP/chart" "$@" 2>&1; }
+          t --set image=ghcr.io/my-team/shop:1.4.2 --set healthPath=/healthz > own.yaml
+          grep -q 'image: "ghcr.io/my-team/shop:1.4.2"' own.yaml
+          if grep -qi memos own.yaml; then echo "::error::the example app's settings are in the render of another image"; exit 1; fi
+          refuse() { # text the message must hold, then the arguments
+            local want="$1" out; shift
+            if out="$(t "$@")"; then echo "::error::accepted: $*"; exit 1; fi
+            grep -qF -- "$want" <<< "$out" || { echo "::error::refused for another reason: $*: $out"; exit 1; }
+            echo "refused: $*"
+          }
+          refuse 'image' --set image=ghcr.io/my-team/shop
+          refuse 'use a fixed version' --set image=ghcr.io/my-team/shop:latest
+          refuse 'image' --set-string $'image=a:1\nb'
+          refuse 'healthPath' --set healthPath=health
+          refuse 'port' --set port=80
+          refuse 'copies' --set copies=0
+          refuse 'databaseSize' --set databaseSize=huge
+          refuse 'password' --set password=x

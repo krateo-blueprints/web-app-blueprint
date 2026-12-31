@@ -13,6 +13,9 @@ nginx serving a page you configure.
 
 No Secret, no NetworkPolicy, no cluster-scoped object, no private image.
 
+The folder [blueprints/web-app-with-database](blueprints/web-app-with-database) holds a second blueprint, your app with a PostgreSQL
+database of its own. It is not published yet, and it changes nothing about `web-app`.
+
 ## Install
 
 Published to `oci://ghcr.io/krateo-blueprints/charts/web-app`, on the marketplace channel `blueprints`.

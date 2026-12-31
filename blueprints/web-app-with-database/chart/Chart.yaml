@@ -1,0 +1,39 @@
+apiVersion: v2
+# An outcome (krateo-blueprints/charts PUBLISHING.md rule 17): one short form gives a running app with its own database.
+# Composition Kind: WebAppWithDatabase in composition.krateo.io.
+name: web-app-with-database
+description: "Your web app from its container image, with a PostgreSQL database of its own that only this app can reach. Starts with a small notes app, so there is something to open at once. Needs the CloudNativePG operator and a default storage class. Backups are not included."
+type: application
+version: CHART_VERSION
+appVersion: CHART_VERSION
+home: https://github.com/krateo-blueprints/web-app-blueprint
+icon: https://raw.githubusercontent.com/krateo-platformops/.github/f3ec1b9a1b91c76c58a4957a17c19a72c1e852f1/brand/logo.svg
+keywords:
+  - web
+  - application
+  - postgresql
+  - database
+sources:
+  - https://github.com/krateo-blueprints/web-app-blueprint
+annotations:
+  krateo.io/source-repo: https://github.com/krateo-blueprints/web-app-blueprint
+  krateo.io/kind: outcome
+  krateo.io/display-name: "Web app with its own database"
+  krateo.io/category: environment
+  krateo.io/maturity: alpha
+  krateo.io/runs-on: any-cluster
+  # Held to the render of ci/default-values.yaml. The ConfigMap belongs to the example app: with your own image there is none.
+  krateo.io/creates: |-
+    1 apps/Deployment
+    1 core/ConfigMap
+    1 core/Service
+    1 networking.k8s.io/NetworkPolicy
+    1 postgresql.cnpg.io/Cluster
+  krateo.io/requires-cloudnative-pg: '>= 0.30.0'
+  krateo.io/requires-cloudnative-pg-reason: "The CloudNativePG operator creates and runs the database."
+  krateo.io/requires-crd: clusters.postgresql.cnpg.io
+  krateo.io/requires-crd-reason: "The database is described by this resource."
+  # The images of the default render, by digest: the example app (Memos 26.11.3) and PostgreSQL 18.7.
+  krateo.io/images: |-
+    docker.io/neosmemo/memos@sha256:544d36b5f2a0747addb16e320bd601fddf626e29d71ddcbd371c3443c2636274
+    ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie@sha256:f438b123b736732a3632dd6475336f28f5ba6f0ae947f0a857d554b03d4d980d

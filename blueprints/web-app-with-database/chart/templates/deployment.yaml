@@ -1,0 +1,177 @@
+{{- $size := index (dict
+  "small" (dict "cpu" "50m" "cpuLimit" "500m" "memory" "128Mi" "memoryLimit" "256Mi")
+  "medium" (dict "cpu" "250m" "cpuLimit" "1" "memory" "512Mi" "memoryLimit" "1Gi")
+  "large" (dict "cpu" "1" "cpuLimit" "2" "memory" "2Gi" "memoryLimit" "4Gi")
+) .Values.size }}
+{{- $example := not .Values.image }}
+{{- if regexMatch ":latest$" (.Values.image | default "") }}
+{{- fail "image: use a fixed version of your app, for example ghcr.io/my-team/shop:1.4.2. The tag latest can change under a running app." }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "app.name" . }}
+  labels:
+    {{- include "app.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.copies }}
+  selector:
+    matchLabels:
+      {{- include "app.selectorLabels" . | nindent 6 }}
+  # A new version takes over only once it answers.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        {{- include "app.selectorLabels" . | nindent 8 }}
+        # The composition's UID, so the platform finds the pods. Not part of the selector.
+        krateo.io/composition-id: {{ .Values.global.compositionId | default "" | quote }}
+    spec:
+      automountServiceAccountToken: false
+      # Kubernetes would add variables such as MEMOS_PORT for a Service called memos.
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    {{- include "app.selectorLabels" . | nindent 20 }}
+      initContainers:
+        # Until the operator has written the Secret, the pod waits. Then this waits until the database answers with that login.
+        - name: wait-for-database
+          image: {{ include "app.postgresImage" . | quote }}
+          command:
+            - /bin/bash
+            - -c
+            - |
+              ask() { psql -XqtA -v ON_ERROR_STOP=1 -c "$1" 2>/tmp/error; }
+              for try in $(seq 1 120); do
+                [ "$(ask 'select 1')" = 1 ] && break
+                [ "$try" = 120 ] && { echo "The database did not answer for more than 10 minutes: $(tail -n 1 /tmp/error)"; exit 1; }
+                echo "Waiting for the database."; sleep 5
+              done
+              echo "The database answers."
+              {{- if $example }}
+              # On an empty database the example app writes its tables and one key for sign-ins. Two copies doing so at the same moment
+              # could each keep a key of their own, so the first copy goes alone and the others wait until the key is there.
+              ask 'create schema if not exists first_start'
+              ask 'create table if not exists first_start.turn (one int primary key, pod text not null, since timestamptz not null)'
+              while [ "$(ask "select 1 from public.system_setting where name = 'BASIC' and value like '%secretKey%'")" != 1 ]; do
+                turn=$(ask "insert into first_start.turn as t values (1, '$HOSTNAME', now()) on conflict (one) do update set pod = excluded.pod, since = now() where t.pod = excluded.pod or t.since < now() - interval '3 minutes' returning pod")
+                [ "$turn" = "$HOSTNAME" ] && break
+                echo "Waiting for the first copy of the app."; sleep 3
+              done
+              {{- end }}
+          env:
+            {{- include "app.connection" . | trim | nindent 12 }}
+            - name: PGCONNECT_TIMEOUT
+              value: "5"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 64Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      containers:
+        - name: app
+          image: {{ .Values.image | default (include "app.exampleImage" .) | quote }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.port }}
+              protocol: TCP
+          env:
+            {{- include "app.connection" . | trim | nindent 12 }}
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "app.name" . }}-db-app
+                  key: uri
+            - name: PORT
+              value: {{ .Values.port | quote }}
+            {{- if $example }}
+            - name: MEMOS_DRIVER
+              value: postgres
+            - name: MEMOS_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "app.name" . }}-db-app
+                  key: uri
+            - name: MEMOS_PORT
+              value: {{ .Values.port | quote }}
+            - name: MEMOS_DATA
+              value: /tmp
+            {{- end }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          # Up to 5 minutes to start. After that only the port decides about a restart: a database that is away must not restart the app.
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.healthPath | quote }}
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: {{ $size.cpu | quote }}
+              memory: {{ $size.memory | quote }}
+            limits:
+              cpu: {{ $size.cpuLimit | quote }}
+              memory: {{ $size.memoryLimit | quote }}
+          volumeMounts:
+            # The only place the app can write to. It is emptied whenever a copy is replaced.
+            - name: tmp
+              mountPath: /tmp
+            {{- if $example }}
+            - name: example
+              mountPath: /etc/memos/config
+              readOnly: true
+            {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+        {{- if $example }}
+        - name: example
+          configMap:
+            name: {{ include "app.name" . }}-example
+        {{- end }}

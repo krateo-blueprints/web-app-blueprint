@@ -1,0 +1,21 @@
+# Your app's container image, with a tag or a digest. Empty: a small notes app (Memos) runs instead.
+image: ""
+
+# The port the app listens on. The app also gets it as the variable PORT.
+port: 8080
+
+# The path that answers when the app is ready.
+healthPath: /
+
+# How many copies of the app run.
+copies: 1
+
+# What one copy of the app gets: small, medium or large.
+size: small
+
+# What the database gets: small, medium or large. It can grow later, never shrink.
+databaseSize: small
+
+# Injected by Krateo for every composition. Do not set it by hand.
+global:
+  compositionId: ""

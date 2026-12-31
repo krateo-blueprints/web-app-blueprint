@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Web app with its own database",
+  "description": "Runs your app from its container image and gives it a PostgreSQL database of its own.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "global": {
+      "type": "object",
+      "title": "Global values",
+      "description": "Injected by Krateo at install. Not set by hand.",
+      "additionalProperties": true
+    },
+    "image": {
+      "type": "string",
+      "title": "Your app's image",
+      "description": "The public container image of your app with a tag or a digest, for example ghcr.io/my-team/shop:1.4.2. Not the tag latest. Leave it empty to start with a small notes app. Your app finds its database in the variables DATABASE_URL, PGHOST, PGPORT, PGDATABASE, PGUSER and PGPASSWORD, and must run without root.",
+      "maxLength": 400,
+      "pattern": "^([a-z0-9][a-z0-9.-]*(:[0-9]+)?(/[a-z0-9][a-z0-9._-]*)*(:[A-Za-z0-9_][A-Za-z0-9_.-]*|(:[A-Za-z0-9_][A-Za-z0-9_.-]*)?@sha256:[a-f0-9]{64}))?$"
+    },
+    "port": {
+      "type": "integer",
+      "title": "Port",
+      "description": "The port your app listens on, 1024 or higher. Your app also gets it in the variable PORT.",
+      "minimum": 1024,
+      "maximum": 65535,
+      "default": 8080
+    },
+    "healthPath": {
+      "type": "string",
+      "title": "Health path",
+      "description": "A path that answers when your app is ready, for example /healthz. It starts with a slash and has no spaces.",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^/[^\\x00-\\x20\\x7f-\\x9f\u2028\u2029\ufeff]*$"
+    },
+    "copies": {
+      "type": "integer",
+      "title": "Copies of the app",
+      "description": "How many copies of the app run at the same time. With two or more, one can fail without the app going away.",
+      "minimum": 1,
+      "maximum": 10,
+      "default": 1
+    },
+    "size": {
+      "type": "string",
+      "title": "App size",
+      "description": "What each copy of the app may use. small: half a processor and 256 MiB of memory. medium: 1 processor and 1 GiB. large: 2 processors and 4 GiB.",
+      "enum": ["small", "medium", "large"],
+      "default": "small"
+    },
+    "databaseSize": {
+      "type": "string",
+      "title": "Database size",
+      "description": "small: one server with 512 MiB of memory and a 5 GiB disk. medium: two servers with 2 GiB and 20 GiB each. large: three servers with 4 GiB and 100 GiB each. With two or three servers another one takes over when the first fails. It can grow later, never shrink.",
+      "enum": ["small", "medium", "large"],
+      "default": "small"
+    }
+  }
+}

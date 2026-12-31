@@ -1,0 +1,3 @@
+# The form left as it is: the example app with a small database.
+size: small
+databaseSize: small
