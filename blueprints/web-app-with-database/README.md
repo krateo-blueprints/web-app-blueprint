@@ -72,7 +72,7 @@ operator from the cloudnative-pg blueprint 0.30.0. All 74 checks passed:
 - **Failures:** the app's pod and the database's pod were deleted, and later the first of two database servers. The notes were still there.
 - **Two orders side by side:** neither app reaches the other one's database, and neither does another pod.
 - **Changes:** three copies, a bigger app and a bigger database, with the data kept. A smaller database was refused and the app went on working.
-- **Wrong input:** 11 wrong values were refused in the form.
+- **Wrong input:** 12 wrong values were refused in the form.
 - **Deleting:** no database, disk or Secret was left, and the other order went on working.
 
 Not tested: a cluster with several nodes, the failure of a whole node, the size large, an update from one version of this blueprint to the
