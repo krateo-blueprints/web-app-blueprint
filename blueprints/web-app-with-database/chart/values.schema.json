@@ -16,7 +16,7 @@
       "title": "Your app's image",
       "description": "The public container image of your app with a tag or a digest, for example ghcr.io/example/shop:1.4.2. Not the tag latest. Leave it empty to start with a small notes app. Your app finds its database in the variables DATABASE_URL, PGHOST, PGPORT, PGDATABASE, PGUSER and PGPASSWORD, and must run without root.",
       "maxLength": 400,
-      "pattern": "^([a-z0-9][a-z0-9.-]*(:[0-9]+)?(/[a-z0-9][a-z0-9._-]*)*(:[A-Za-z0-9_][A-Za-z0-9_.-]*|(:[A-Za-z0-9_][A-Za-z0-9_.-]*)?@sha256:[a-f0-9]{64}))?$"
+      "pattern": "^([a-z0-9][a-z0-9.-]*(:[0-9]+)?(/[a-z0-9][a-z0-9._-]*)*(:([A-Za-km-z0-9_][A-Za-z0-9_.-]*|l([A-Zb-z0-9_.-][A-Za-z0-9_.-]*|a([A-Za-su-z0-9_.-][A-Za-z0-9_.-]*|t([A-Za-df-z0-9_.-][A-Za-z0-9_.-]*|e([A-Za-rt-z0-9_.-][A-Za-z0-9_.-]*|s([A-Za-su-z0-9_.-][A-Za-z0-9_.-]*|t[A-Za-z0-9_.-]+)?)?)?)?)?)|(:[A-Za-z0-9_][A-Za-z0-9_.-]*)?@sha256:[a-f0-9]{64}))?$"
     },
     "port": {
       "type": "integer",

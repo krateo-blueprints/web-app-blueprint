@@ -32,7 +32,7 @@ keeps accounts, notes and attached files in PostgreSQL, so you can see that the 
 - the CloudNativePG operator, from the **cloudnative-pg** blueprint 0.30.0 or later. One per cluster is enough
 - a default storage class. To let the database grow later, that class must allow its volumes to expand
 
-Without the operator the order fails with a message that names the missing kind. Without a default storage class the database keeps waiting for a disk and the app waits for it.
+Without the operator the order isn't carried out: its message ends with `NoKindMatchError`. Krateo doesn't show there which kind is missing. Without a default storage class the database keeps waiting for a disk and the app waits for it.
 
 ## What your app must do
 - read its connection from `DATABASE_URL` (`postgresql://...`), or from `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER` and `PGPASSWORD`

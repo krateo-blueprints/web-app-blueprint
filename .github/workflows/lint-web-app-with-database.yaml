@@ -68,8 +68,9 @@ jobs:
             echo "refused: $*"
           }
           refuse 'image' --set image=ghcr.io/example/shop
-          refuse 'use a fixed version' --set image=ghcr.io/example/shop:latest
+          refuse 'image' --set image=ghcr.io/example/shop:latest
           refuse 'image' --set-string $'image=a:1\nb'
+          t --set image=ghcr.io/example/shop:latest-2 > /dev/null # only the tag `latest` itself is refused
           refuse 'healthPath' --set healthPath=health
           refuse 'port' --set port=80
           refuse 'copies' --set copies=0

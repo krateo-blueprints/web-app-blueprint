@@ -4,9 +4,6 @@
   "large" (dict "cpu" "1" "cpuLimit" "2" "memory" "2Gi" "memoryLimit" "4Gi")
 ) .Values.size }}
 {{- $example := not .Values.image }}
-{{- if regexMatch ":latest$" (.Values.image | default "") }}
-{{- fail "image: use a fixed version of your app, for example ghcr.io/example/shop:1.4.2. The tag latest can change under a running app." }}
-{{- end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
