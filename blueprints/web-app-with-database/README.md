@@ -2,8 +2,7 @@
 
 After this, you can open your app, and it keeps its data in its own PostgreSQL database.
 
-**Status: alpha, not yet proven.** The chart was rendered and its fields were compared with the operator's definitions. It has not run in a
-cluster yet.
+**Status: alpha.** Tested in a test cluster on 31 December 2026, before its first release. See [Tested](#tested).
 
 ## What you get
 - your app, from its container image, in as many copies as you ask for
@@ -65,4 +64,16 @@ Then open http://localhost:8080. To give it a public address, point your Ingress
   or set up CloudNativePG's backups.
 
 ## Tested
-Not yet.
+On 31 December 2026 in a test cluster with one node (kind, Kubernetes 1.37.0), ordered through Krateo (core-provider 2.13.203), with the
+operator from the cloudnative-pg blueprint 0.30.0. All 74 checks passed:
+
+- **Used:** an account, a note and an attached file made in the notes app, and found in PostgreSQL. An image of one's own wrote and read
+  through `DATABASE_URL`.
+- **Failures:** the app's pod and the database's pod were deleted, and later the first of two database servers. The notes were still there.
+- **Two orders side by side:** neither app reaches the other one's database, and neither does another pod.
+- **Changes:** three copies, a bigger app and a bigger database, with the data kept. A smaller database was refused and the app went on working.
+- **Wrong input:** 11 wrong values were refused in the form.
+- **Deleting:** no database, disk or Secret was left, and the other order went on working.
+
+Not tested: a cluster with several nodes, the failure of a whole node, the size large, an update from one version of this blueprint to the
+next, and restoring a backup.
